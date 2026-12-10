@@ -54,7 +54,8 @@ int main() {
   // initialize Imgui
   Gui::Init(window);
   // use the constructed absolute path via logl_root!!
-  Shader shader = Shader((std::string(logl_root) + "/src/shaders/shader.vert").c_str(), (std::string(logl_root) + "/src/shaders/shader.frag").c_str());
+  Shader shader((std::string(logl_root) + "/src/shaders/shader.vert").c_str(), (std::string(logl_root) + "/src/shaders/shader.frag").c_str());
+  Shader computeShader((std::string(logl_root) + "/src/shaders/shader.comp").c_str());
   glEnable(GL_DEPTH_TEST);
   // render loop
   while (!glfwWindowShouldClose(window)) {
