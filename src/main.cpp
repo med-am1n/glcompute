@@ -57,6 +57,50 @@ int main() {
   Shader shader((std::string(logl_root) + "/src/shaders/shader.vert").c_str(), (std::string(logl_root) + "/src/shaders/shader.frag").c_str());
   Shader computeShader((std::string(logl_root) + "/src/shaders/shader.comp").c_str());
   glEnable(GL_DEPTH_TEST);
+  
+  glm::vec3 numParticles(100.0f);
+  std::vector<glm::vec4> positions(100 * 100 * 100);
+
+  float dx = 2.0f / numParticles.x;
+  float dy = 2.0f / numParticles.y;
+  float dz = 2.0f / numParticles.z;
+
+  int ParticleIndex = 0;
+
+  for (int x = 0; x < numParticles.x; x++) {
+      for (int y = 0; y < numParticles.y; y++) {
+          for (int z = 0; z < numParticles.z; z++) {
+
+              glm::vec4 p;
+
+              p.x = dx * x - 1.0f;
+              p.y = dy * y - 1.0f;
+              p.z = dz * z - 1.0f;
+              p.w = 1.0f;
+
+              positions[ParticleIndex] = p;
+              ParticleIndex++;
+          }
+      }
+  }
+  
+  unsigned int vbo, vao;
+  glCreateBuffers(1, &vbo);
+
+  GLuint BufSize = (int)positions.size() * sizeof(glm::vec4);
+
+  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, vbo);
+  glBufferData(GL_SHADER_STORAGE_BUFFER, BufSize, positions.data(), GL_DYNAMIC_DRAW);
+
+  glGenVertexArrays(1, &vao);
+  glBindVertexArray(vao);
+
+  glBindBuffer(GL_ARRAY_BUFFER, vbo);
+  glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 0, 0);
+  glEnableVertexAttribArray(0);
+
+  glBindVertexArray(0);
+
   // render loop
   while (!glfwWindowShouldClose(window)) {
     float currentFrame = static_cast<float>(glfwGetTime());
@@ -76,7 +120,18 @@ int main() {
     glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)windowWidth / (float)windowHeight, 0.1f, 100.0f);
     glm::mat4 view = camera.GetViewMatrix();
     glm::mat4 model = glm::mat4(1.0f);
-
+    
+    shader.use();
+    shader.setMat4("model", model);
+    shader.setMat4("view", view);
+    shader.setMat4("projection", projection);
+    
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    
+    glBindVertexArray(vao);
+    glDrawArrays(GL_POINTS,0, positions.size());
+    glBindVertexArray(0);
     
     Gui::EndFrame();
     glfwSwapBuffers(window);
