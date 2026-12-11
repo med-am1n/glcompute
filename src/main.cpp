@@ -117,7 +117,7 @@ int main() {
     imguiMenu();
 
     computeShader.use();
-    glDispatchCompute(positions.size(), 1, 1);
+    glDispatchCompute(numParticles.x, numParticles.y, numParticles.z);
     glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 
     // transformations
