@@ -1,5 +1,9 @@
 #  glcompute
 
+compute-based rendering example in OpenGl 4.6
+
+![demo](./demo.png)
+
 ## Dependencies
     - OpenGL APIs: gl:core=4.6
     - glad 4.6
