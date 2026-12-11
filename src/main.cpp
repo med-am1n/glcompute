@@ -116,6 +116,10 @@ int main() {
     // rendering commands here
     imguiMenu();
 
+    computeShader.use();
+    glDispatchCompute(positions.size(), 1, 1);
+    glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+
     // transformations
     glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)windowWidth / (float)windowHeight, 0.1f, 100.0f);
     glm::mat4 view = camera.GetViewMatrix();
